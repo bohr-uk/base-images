@@ -12,7 +12,7 @@ Minimal OCI base images built with [apko](https://github.com/chainguard-dev/apko
 
 The GitHub Actions workflow (`.github/workflows/deploy.yaml`):
 
-- **Branch Pushes & Pull Requests:** Builds `apko/jlink.yml` into an OCI layout directory (`./oci-dir/`) and scans OS packages for `HIGH` / `CRITICAL` vulnerabilities with Trivy.
+- **Branch Pushes & Pull Requests:** Builds `apko/jlink.yml` into an OCI layout directory (`./oci-dir/`) and scans OS packages for fixed `HIGH` / `CRITICAL` vulnerabilities with Trivy. Non-PR runs (`push`, `schedule`, `workflow_dispatch`) also generate a SARIF report covering all `HIGH` / `CRITICAL` vulnerabilities, upload it to GitHub Code Scanning (`trivy-container`), and attach it as the `trivy-results` workflow artifact.
 - **Pushes to `main` & Weekly Schedule (`Mondays 06:00 UTC`):** Transfers the exact Trivy-scanned OCI layout artifact (SHA-256 verified) to an isolated `publish` job, authenticates to Azure Container Registry via OIDC, pushes the immutable image with `crane push --index`, and aliases the rolling tags (`3.24-jlink`, `3-jlink`, `jlink`) via `crane tag`.
 - **Manual Dispatch (`workflow_dispatch`):** Builds and scans on any branch; optionally publishes the scanned image to ACR when run from `main` with `push_images: true`.
 
